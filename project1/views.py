@@ -2,7 +2,7 @@ from django.shortcuts import render, redirect,get_object_or_404
 from django.utils import timezone
 from .models import Admin, Driver, Customer, YandexSystem,Order,CarType
 from decimal import Decimal
-
+from django.contrib.auth.hashers import check_password
 
 
 def index_view(request):
@@ -16,8 +16,6 @@ def index_view(request):
             return redirect('login_customer')
     return render(request, 'index.html')
 
-# Admin login
-from django.contrib.auth.hashers import check_password
 
 def login_admin_view(request):
     if request.method == 'POST':
@@ -85,9 +83,9 @@ def login_customer_view(request):
 
 
 def yandex_dashboard(request):
-    yandex = YandexSystem.objects.first()  # faqat bitta tizim bo'lsa
+    yandex = YandexSystem.objects.first()
     if not yandex:
-        yandex = YandexSystem.objects.create()  # bo'lmasa avtomatik yaratiladi
+        yandex = YandexSystem.objects.create()
 
     return render(request, 'yandex.html', {'yandex': yandex})
 
@@ -98,7 +96,6 @@ def driver_dashboard(request):
 
     driver = Driver.objects.get(id=driver_id)
 
-    # Faqat mos car_type’dagi va hali qabul qilinmagan zakazlar
     available_orders = Order.objects.filter(
         car_type=driver.car_type,
         is_accepted=False,
@@ -118,7 +115,6 @@ def customer_profile(request):
 
     customer = Customer.objects.get(id=customer_id)
 
-    # Zakaz berish formasi orqali POST bo‘lsa
     if request.method == 'POST':
         start = request.POST.get('start_place')
         finish = request.POST.get('finish_place')
@@ -131,12 +127,11 @@ def customer_profile(request):
             car_type_id=car_type_id
         )
 
-        return redirect('customer_profile')  # Sahifani qayta yuklash
+        return redirect('customer_profile')
 
-    # Barcha car type’lar
+
     car_types = CarType.objects.all()
 
-    # Eng so‘nggi zakazni ko‘rish (status ko‘rsatish uchun)
     active_order = Order.objects.filter(
         customer=customer
     ).order_by('-created_at').first()
@@ -160,10 +155,10 @@ def accept_order(request, order_id):
         order.driver = driver
         order.is_accepted = True
         order.finished_at = timezone.now()
-        order.total_price = 15000  # Masalan, statik narx hozircha
+        order.total_price = 15000
         order.save()
 
-        # Pulni Yandex tizimiga tushirish
+
         yandex = YandexSystem.objects.first()
         yandex.cash += order.total_price
         yandex.save()
@@ -174,12 +169,11 @@ def accept_order(request, order_id):
         return redirect('driver_dashboard')
 
 
-# ADMIN LIST
 def admin_list(request):
     admins = Admin.objects.all()
     return render(request, 'crud/admin_list.html', {'admins': admins})
 
-# ADMIN CREATE
+
 def admin_create(request):
     if request.method == 'POST':
         username = request.POST.get('username')
@@ -188,7 +182,6 @@ def admin_create(request):
         return redirect('admin_list')
     return render(request, 'crud/admin_form.html', {'action': 'create'})
 
-# ADMIN UPDATE
 def admin_update(request, admin_id):
     admin = Admin.objects.get(id=admin_id)
     if request.method == 'POST':
@@ -198,7 +191,7 @@ def admin_update(request, admin_id):
         return redirect('admin_list')
     return render(request, 'crud/admin_form.html', {'action': 'update', 'admin': admin})
 
-# ADMIN DELETE
+
 def admin_delete(request, admin_id):
     admin = Admin.objects.get(id=admin_id)
     if request.method == 'POST':
@@ -228,7 +221,7 @@ def finish_order(request, order_id):
         order.finished_at = timezone.now()
         order.save()
 
-        # YandexSystem balansini yangilash
+
         yandex = YandexSystem.objects.first()
         if yandex:
             yandex.cash += Decimal(order.total_price or 0)
