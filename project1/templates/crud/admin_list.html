@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{title}}</title>
+</head>
+<body>
+<h2>Admins Ro‘yxati</h2>
+<a href="{% url 'admin_create' %}">+ Yangi Admin Qo‘shish</a>
+<ul>
+    {% for admin in admins %}
+        <li>
+            {{ admin.username }}
+            - <a href="{% url 'admin_update' admin.id %}">Tahrirlash</a>
+            - <a href="{% url 'admin_delete' admin.id %}">O‘chirish</a>
+        </li>
+    {% endfor %}
+</ul>
+<a href="{% url 'yandex_dashboard' %}">← Ortga</a>
+
+</body>
+</html>

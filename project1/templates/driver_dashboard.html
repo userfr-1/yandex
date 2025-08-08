@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Driver Dashboard</title>
+</head>
+<body>
+    <h2>🚗 Xush kelibsiz, {{ driver.fullname }}</h2>
+    <p>🚘 Mashina turi: {{ driver.car_type }}</p>
+    <p>📍 Joylashuv: {{ driver.place_now }}</p>
+    <p>💰 Balans: {{ driver.money }} so'm</p>
+
+    <hr>
+    <h3>🆕 Yangi Zakazlar (qabul qilinmagan)</h3>
+
+    {% for order in orders %}
+        <div style="border:1px solid #ccc; padding:10px; margin:10px;">
+            <p><strong>📍 Start:</strong> {{ order.start_place }}</p>
+            <p><strong>🏁 Finish:</strong> {{ order.finish_place }}</p>
+            <p><strong>🚘 Avto turi:</strong> {{ order.car_type }}</p>
+
+            {% if not order.is_accepted %}
+                <form method="post" action="{% url 'accept_order' order.id %}">
+                    {% csrf_token %}
+                    <button type="submit">✅ Qabul qilish</button>
+                </form>
+            {% endif %}
+        </div>
+    {% empty %}
+        <p>Hozircha yangi zakazlar yo‘q.</p>
+    {% endfor %}
+
+    <hr>
+    <h3>📋 Mening Zakazlarim</h3>
+
+    {% for order in orders %}
+        {% if order.driver.id == driver.id and order.is_accepted %}
+            <div style="border:1px solid green; padding:10px; margin:10px;">
+                <p><strong>👤 Mijoz:</strong> {{ order.customer.fullname }}</p>
+                <p><strong>📍 Yo'nalish:</strong> {{ order.start_place }} → {{ order.finish_place }}</p>
+                <p><strong>💵 Narx:</strong> {{ order.total_price }} so‘m</p>
+
+                {% if not order.is_driver_arrived %}
+                    <form method="post" action="{% url 'driver_arrived' order.id %}">
+                        {% csrf_token %}
+                        <button type="submit">🚗 Yetib bordim</button>
+                    </form>
+                {% elif not order.is_paid %}
+                    <p>⏳ Mijoz to‘lashni kutmoqda...</p>
+                {% elif not order.is_finished %}
+                    <form method="post" action="{% url 'finish_order' order.id %}">
+                        {% csrf_token %}
+                        <button type="submit">✅ Zakaz tugatildi</button>
+                    </form>
+                {% else %}
+                    <p>✅ Zakaz tugatildi.</p>
+                {% endif %}
+            </div>
+        {% endif %}
+    {% endfor %}
+
+    <br><br>
+    <a href="{% url 'index' %}">⬅️ Chiqish</a>
+</body>
+</html>

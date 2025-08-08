@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Customer Profil</title>
+</head>
+<body>
+    <h2>👤 Salom, {{ customer.fullname }}</h2>
+    <p>📞 Telefon: {{ customer.phone_number }}</p>
+
+    <hr>
+    <h3>📋 Zakaz Statusi</h3>
+
+    {% if order %}
+        <p><strong>📍 Yo'nalish:</strong> {{ order.start_place }} → {{ order.finish_place }}</p>
+        <p><strong>🚘 Avto turi:</strong> {{ order.car_type }}</p>
+
+        {% if order.is_accepted %}
+            <p><strong>✅ Holat:</strong> Zakaz qabul qilindi</p>
+            <p><strong>👨‍✈️ Driver:</strong> {{ order.driver.fullname }}</p>
+            <p><strong>⭐ Reyting:</strong> {{ order.driver.grade }}</p>
+            <p><strong>💬 Review:</strong> {{ order.driver.review|default:"Yo‘q" }}</p>
+            <p><strong>💵 Narx:</strong> {{ order.total_price }} so‘m</p>
+
+            {% if order.is_driver_arrived and not order.is_paid %}
+                <form method="post" action="{% url 'pay_order' order.id %}">
+                    {% csrf_token %}
+                    <button type="submit">💳 To‘lash</button>
+                </form>
+            {% elif order.is_paid and not order.is_finished %}
+                <p><strong>💰 Holat:</strong> To‘landi. Zakaz yakunlanmoqda...</p>
+            {% elif order.is_finished %}
+                <p><strong>✅ Zakaz tugatildi.</strong></p>
+            {% endif %}
+
+        {% else %}
+            <p>⏳ Zakaz hali qabul qilinmagan</p>
+        {% endif %}
+    {% else %}
+        <p>Hech qanday zakazingiz yo‘q.</p>
+    {% endif %}
+
+    <hr>
+    <h3>🚖 Yangi Zakaz Berish</h3>
+
+    <form method="post">
+        {% csrf_token %}
+        <label for="start_place">Start joyi:</label><br>
+        <input type="text" name="start_place" required><br><br>
+
+        <label for="finish_place">Finish joyi:</label><br>
+        <input type="text" name="finish_place" required><br><br>
+
+        <label for="car_type">Avto turi:</label><br>
+        <select name="car_type">
+            {% for ct in car_types %}
+                <option value="{{ ct.id }}">{{ ct.name }}</option>
+            {% endfor %}
+        </select><br><br>
+
+        <button type="submit">Zakaz berish</button>
+    </form>
+
+    <br>
+    <a href="{% url 'index' %}">⬅️ Chiqish</a>
+</body>
+</html>
+

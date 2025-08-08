@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{title}}</title>
+</head>
+<body>
+<h2>Admin {{ action|title }}</h2>
+<form method="post">
+    {% csrf_token %}
+    <label>Username:</label>
+    <input type="text" name="username" value="{{ admin.username|default:'' }}"><br><br>
+
+    <label>Password:</label>
+    <input type="text" name="password" value="{{ admin.password|default:'' }}"><br><br>
+
+    <button type="submit">Saqlash</button>
+</form>
+<a href="{% url 'admin_list' %}">← Ortga</a>
+
+</body>
+</html>

@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Yandex Taxi - Login Tanlang</title>
+</head>
+<body>
+    <h1>Yandex Taxi Tizimiga Xush Kelibsiz</h1>
+    <p>Iltimos, tizimga kim sifatida kirishingizni tanlang:</p>
+
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" name="role" value="admin">Admin</button>
+        <button type="submit" name="role" value="driver">Driver</button>
+        <button type="submit" name="role" value="customer">Customer</button>
+    </form>
+</body>
+</html>

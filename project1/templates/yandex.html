@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Yandex Dashboard</title>
+</head>
+<body>
+    <h1> Yandex Tizimi - Dashboard</h1>
+
+    <h3>Yandex Balansi: {{ yandex.cash }} so'm</h3>
+
+    <hr>
+
+    <h2>Bo'limlar:</h2>
+    <ul>
+        <li><a href="{% url 'admin_list' %}">👤 Admins</a></li>
+        <li><a href="{% url 'driver_list' %}">🚗 Drivers</a></li>
+        <li><a href="{% url 'customer_list' %}">🧍 Customers</a></li>
+    </ul>
+
+    <br>
+    <a href="{% url 'index' %}">Chiqish</a>
+</body>
+</html>
