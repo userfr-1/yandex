@@ -1,0 +1,9 @@
+<h2>Driverlar Ro‘yxati</h2>
+
+<ul>
+    {% for driver in drivers %}
+        <li>{{ driver.fullname }} — {{ driver.car_type.name }}</li>
+    {% endfor %}
+</ul>
+
+<a href="{% url 'yandex_dashboard' %}">Ortga</a>

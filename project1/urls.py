@@ -23,4 +23,8 @@ urlpatterns = [
     path('order/pay/<int:order_id>/', views.pay_order, name='pay_order'),
     path('order/finish/<int:order_id>/', views.finish_order, name='finish_order'),
 
+    path('drivers/', views.driver_list, name='driver_list'),
+    path('customers/', views.customer_list, name='customer_list'),
+
+
 ]

@@ -228,3 +228,12 @@ def finish_order(request, order_id):
             yandex.save()
 
     return redirect('driver_dashboard')
+
+def driver_list(request):
+    drivers = Driver.objects.all()
+    return render(request, 'crud/driver_list.html', {'drivers': drivers})
+
+
+def customer_list(request):
+    customers = Customer.objects.all()
+    return render(request, 'crud/customer_list.html', {'customers': customers})
